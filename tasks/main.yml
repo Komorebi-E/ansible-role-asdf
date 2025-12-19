@@ -1,8 +1,12 @@
 ---
-- name: "install asdf"
-  import_tasks: "install.yml"
+- name: Common tasks
+  ansible.builtin.import_tasks: "common.yml"
+  tags: [asdf, asdf-install, asdf-plugins]
+
+- name: Install asdf
+  ansible.builtin.import_tasks: "install.yml"
   tags: [asdf, asdf-install]
 
-- name: "install plugins"
-  import_tasks: "plugins.yml"
+- name: Install plugins
+  ansible.builtin.import_tasks: "plugins.yml"
   tags: [asdf, asdf-plugins]

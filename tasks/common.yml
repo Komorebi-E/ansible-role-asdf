@@ -1,0 +1,33 @@
+---
+- name: Get users HOME
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ asdf_user }}"
+    split: ":"
+  when: asdf_dir is undefined
+
+- name: Set asdf_config_file based on home directory
+  ansible.builtin.set_fact:
+    asdf_config_file: "{{ getent_passwd[asdf_user][4] }}/.asdfrc"
+  when: asdf_dir is undefined and asdf_config_file is undefined
+
+- name: Set asdf_default_tool_versions_file based on home directory
+  ansible.builtin.set_fact:
+    asdf_default_tool_versions_file: "{{ getent_passwd[asdf_user][4] }}/.tool-versions"
+  when: asdf_dir is undefined and asdf_default_tool_versions_file is undefined
+
+- name: Set asdf_dir variable based on home directory
+  ansible.builtin.set_fact:
+    asdf_dir: "{{ getent_passwd[asdf_user][4] }}/.asdf"
+  when: asdf_dir is undefined
+
+- name: Set asdf_config_file variable based on asdf_dir
+  ansible.builtin.set_fact:
+    asdf_config_file: "{{ asdf_dir }}/asdfrc"
+  when: asdf_config_file is undefined
+
+- name: Set asdf_default_tool_versions_file variable based on asdf_dir
+  ansible.builtin.set_fact:
+    asdf_default_tool_versions_file: "{{ asdf_dir }}/tool-versions"
+  when: asdf_default_tool_versions_file is undefined
+...

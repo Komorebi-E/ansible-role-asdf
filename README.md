@@ -1,8 +1,6 @@
-[![Build Status](https://travis-ci.org/cimon-io/ansible-role-asdf.svg?branch=master)](https://travis-ci.org/cimon-io/ansible-role-asdf)
-
 # Ansible ASDF role
 
-An Ansible Role that installs [asdf](https://github.com/asdf-vm/asdf.git) version manager with plugins.
+An Ansible Role that is forked from [asdf](https://github.com/asdf-vm/asdf.git) version manager with plugins.
 
 ## Requirements
 
@@ -25,6 +23,7 @@ asdf_plugins:
     versions:         # a list of versions to install
       - 18.3
       - 20.1
+    delete_versions: []
     global: 20.1      # set as a global version, optional
 ```
 

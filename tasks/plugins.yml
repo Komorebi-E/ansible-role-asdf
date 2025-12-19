@@ -1,6 +1,6 @@
 ---
-- name: "install plugin dependencies with apt"
-  apt:
+- name: Install plugin dependencies with apt
+  ansible.builtin.apt:
     name: "{{ asdf_apt_optional_dependencies }}"
     install_recommends: no
     cache_valid_time: "{{ apt_cache_valid_time }}"
@@ -10,8 +10,8 @@
   become: True
   when: ansible_os_family == "Debian"
 
-- name: "install plugin dependencies with yum"
-  yum:
+- name: Install plugin dependencies with yum
+  ansible.builtin.yum:
     name: "{{ asdf_yum_optional_dependencies }}"
   retries: "{{ remote_package_retries }}"
   register: yum_result
@@ -19,8 +19,8 @@
   become: True
   when: ansible_os_family == "RedHat"
 
-- name: "install plugins"
-  command: "bash -lc 'source /etc/profile.d/asdf.sh && asdf plugin-add {{ item.name }} {{ item.repository | default() }}'"
+- name: Install plugins
+  ansible.builtin.command: "bash -lc 'source /etc/profile.d/asdf.sh && asdf plugin-add {{ item.name }} {{ item.repository | default() }}'"
   args:
     creates: "{{ asdf_dir }}/plugins/{{ item.name }}"
   with_items: "{{ asdf_plugins }}"
@@ -29,28 +29,28 @@
   become_user: "{{ asdf_user }}"
   ignore_errors: True
 
-- name: "nodejs specific tasks"
-  include_tasks: "plugins/nodejs.yml"
+- name: Nodejs specific tasks
+  ansible.builtin.include_tasks: "plugins/nodejs.yml"
   when: '"nodejs" in item["name"]'
   with_items: "{{ asdf_plugins }}"
 
-- name: "erlang specific tasks"
-  include_tasks: "plugins/erlang.yml"
+- name: Erlang specific tasks
+  ansible.builtin.include_tasks: "plugins/erlang.yml"
   when: '"erlang" in item["name"]'
   with_items: "{{ asdf_plugins }}"
 
-- name: "ruby specific tasks"
-  include_tasks: "plugins/ruby.yml"
+- name: Ruby specific tasks
+  ansible.builtin.include_tasks: "plugins/ruby.yml"
   when: '"ruby" in item["name"]'
   with_items: "{{ asdf_plugins }}"
 
-- name: "php specific tasks"
-  include_tasks: "plugins/php.yml"
+- name: Php specific tasks
+  ansible.builtin.include_tasks: "plugins/php.yml"
   when: '"php" in item["name"]'
   with_items: "{{ asdf_plugins }}"
 
-- name: "install apps"
-  command: "bash -lc 'source /etc/profile.d/asdf.sh && asdf install {{ item.0.name }} {{ item.1 }}'"
+- name: Install apps
+  ansible.builtin.command: "bash -lc 'asdf install {{ item.0.name }} {{ item.1 }}'"
   args:
     creates: "{{ asdf_dir }}/installs/{{ item.0.name }}/{{ item.1 }}"
   with_subelements:
@@ -62,8 +62,8 @@
   become: True
   become_user: "{{ asdf_user }}"
 
-- name: "uninstall apps"
-  command: "bash -lc 'source /etc/profile.d/asdf.sh && asdf uninstall {{ item.0.name }} {{ item.1 }}'"
+- name: Uninstall apps
+  ansible.builtin.command: "bash -lc 'asdf uninstall {{ item.0.name }} {{ item.1 }}'"
   args:
     removes: "{{ asdf_dir }}/installs/{{ item.0.name }}/{{ item.1 }}"
   with_subelements:
@@ -75,28 +75,31 @@
   become: True
   become_user: "{{ asdf_user }}"
 
-- name: "set global app versions"
-  command: "bash -lc 'source /etc/profile.d/asdf.sh && asdf global {{ item.name }} {{ item.global | default(item.versions | difference(item.delete_versions|default([])) | sort | first) }}'"
+- name: Set global app versions
+  ansible.builtin.command: "bash -lc 'asdf set {{ item.name }} {{ item.global | default(item.versions | difference(item.delete_versions|default([])) | sort | first) }}'"
+  args:
+    creates: "/home/{{ asdf_user }}/.tool-versions"
+    chdir: "/home/{{ asdf_user }}"
   when: item.versions is defined
   with_items: "{{ asdf_plugins }}"
   become: True
   become_user: "{{ asdf_user }}"
 
-- name: "set asdfrc"
-  template:
-    src: "asdfrc.j2"
-    dest: "{{ asdf_config_file }}"
-    owner: "{{ asdf_user }}"
-    group: "{{ asdf_group }}"
-    mode: 0644
-  become: True
-  become_user: "{{ asdf_user }}"
+# - name: Set asdfrc
+#   ansible.builtin.template:
+#     src: "asdfrc.j2"
+#     dest: "{{ asdf_config_file }}"
+#     owner: "{{ asdf_user }}"
+#     group: "{{ asdf_group }}"
+#     mode: 0644
+#   become: True
+#   become_user: "{{ asdf_user }}"
 
-- name: "set group permissions"
-  become: yes
-  file:
+- name: Set group permissions
+  become: True
+  ansible.builtin.file:
     path: "{{ asdf_dir }}"
     owner: "{{ asdf_user }}"
     group: "{{ asdf_group }}"
     state: directory
-    recurse: yes
+    recurse: True
